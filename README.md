@@ -1,105 +1,109 @@
 # XRigPanel
 
-A self-hosted web panel to **monitor and control your PC hardware and a local Ollama server**: GPU, CPU, RAM, disks, network, liquid cooling, fans, and loaded LLM models. Each device gets its own animated drawing: fan blades spin at the real RPM, and colours follow the temperature. Everything can be configured from the page itself.
+Panel web autoalojado para **vigilar y controlar el hardware de tu PC y un servidor Ollama local**: GPU, CPU, RAM, discos, red, refrigeración líquida, ventiladores y los modelos de IA cargados. Cada dispositivo tiene su propio dibujo animado: las aspas giran a las RPM reales y los colores siguen la temperatura. Todo se configura desde la propia página.
 
-*[Leer en español](README.es.md)*
+*[Read in English](README.en.md)*
 
-- **Widgets you arrange yourself.** The page is a grid of glass widgets in four sizes (small, medium, large, extra large). Press *Edit* to drag them into a new order, resize them from the corner, remove them or add new ones. By default the others close up any gap; turn off *Fill gaps* to place each widget exactly where you want. Tap a widget to open its detail sheet with every sensor, its controls and its charts.
-- **Guided first run.** On the first visit, a short setup asks for the language, which data sources to use, which devices to show and what to call them, the theme and wallpaper, and a starting layout. You can run it again from Settings.
-- **One cooling panel.** The pump, the radiator and its fans, the liquid temperature and the CPU are drawn as one loop: the coolant moves at the pump's speed and the hot side gets warmer in colour as the liquid heats up. Pump and radiator fan profiles can be set right there. With no liquid cooler, it shows a tower air cooler instead.
-- **AI tab you can switch off.** Everything about Ollama lives in its own tab, which can be turned off in Settings (this also turns the Ollama provider off).
-- **No dependencies.** Python 3 standard library plus plain HTML/JS. No build step, no CDN, no Grafana or Prometheus.
-- **Auto-detects hardware.** Each data source is a *provider* that turns itself on only if it finds its hardware.
-- **Configured from the web UI.** You can enable providers, change URLs, rename/hide/reorder devices, change a device's drawing, set warning/critical thresholds, and pick the language (es/en), theme, sampling interval and retention. Config can be imported and exported as JSON.
-- **Fan curves.** Any fan or pump whose speed XRigPanel controls can follow a temperature you choose (the liquid, the CPU, the GPU…) along a curve you drag into shape, with presets and hysteresis. If the sensor stops reading, the fan goes to 100 %; stopping XRigPanel or removing the curve returns it to automatic.
-- **Omarchy bar widget.** An optional plugin for the [Omarchy](https://omarchy.org) shell shows the CPU, GPU and liquid temperatures in the bar, with a card for cooling, GPU and Ollama (see [`omarchy-plugin/`](omarchy-plugin/)).
-- **Installable app.** In Chrome, Edge or any Chromium browser, open the panel and choose *Install XRigPanel* (the icon at the end of the address bar) to get its own window and launcher icon. Browsers only allow this on `localhost` or over HTTPS, so from another device on the LAN put it behind an HTTPS reverse proxy first.
-- **Controls.** GPU power limit and fan speed, motherboard PWM fans, liquidctl pump/fans, OpenLinkHub speed profiles, Ollama load/unload/keep_alive and service start/stop/restart.
-- **History** in SQLite (48 h by default), with charts over 5 min to 48 h, a synced crosshair and tooltips.
+- **Widgets que colocas a tu gusto.** La página es una cuadrícula de widgets de cristal en cuatro tamaños (pequeño, mediano, grande y extragrande). Pulsa *Editar* para arrastrarlos a otro orden, redimensionarlos desde la esquina, quitarlos o añadir otros. Por defecto los demás se recolocan para no dejar huecos; si desactivas *Rellenar huecos*, cada widget se queda donde lo pongas. Toca un widget para abrir su ficha con todos los sensores, sus controles y sus gráficas.
+- **Configuración guiada.** En la primera visita, un asistente corto pregunta el idioma, qué fuentes de datos usar, qué dispositivos mostrar y cómo llamarlos, el tema y el fondo, y una disposición inicial. Se puede repetir desde Ajustes.
+- **Un único panel de refrigeración.** La bomba, el radiador y sus ventiladores, la temperatura del líquido y la CPU se dibujan como un circuito: el líquido avanza a la velocidad de la bomba y el lado caliente se vuelve más cálido según sube la temperatura. Los perfiles de bomba y radiador se cambian ahí mismo. Sin refrigeración líquida, muestra un disipador de torre.
+- **Pestaña de IA que se puede apagar.** Todo lo de Ollama vive en su propia pestaña, que se desactiva en Ajustes (esto también apaga el proveedor de Ollama).
+- **Sin dependencias.** Biblioteca estándar de Python 3 y HTML/JS sin más. Sin compilación, sin CDN, sin Grafana ni Prometheus.
+- **Detecta el hardware solo.** Cada fuente de datos es un *proveedor* que solo se activa si encuentra su hardware.
+- **Se configura desde la web.** Puedes activar proveedores, cambiar URLs, renombrar, ocultar y reordenar dispositivos, cambiar el dibujo de cada uno, fijar umbrales de aviso y críticos, y elegir idioma (es/en), tema, intervalo de muestreo y retención. La configuración se importa y exporta en JSON.
+- **Curvas de ventilador.** Cualquier ventilador o bomba cuya velocidad controle XRigPanel puede seguir la temperatura que elijas (el líquido, la CPU, la GPU…) según una curva que dibujas arrastrando puntos, con perfiles e histéresis. Si el sensor deja de leerse, el ventilador va al 100 %; al parar XRigPanel o quitar la curva, vuelve a automático.
+- **Widget para la barra de Omarchy.** Un plugin opcional para el shell de [Omarchy](https://omarchy.org) muestra en la barra las temperaturas de CPU, GPU y líquido, con una tarjeta de refrigeración, GPU y Ollama (ver [`omarchy-plugin/`](omarchy-plugin/)).
+- **Instalable como app.** En Chrome, Edge o cualquier navegador Chromium, abre el panel y elige *Instalar XRigPanel* (el icono al final de la barra de direcciones): tendrá su propia ventana e icono en el lanzador. Los navegadores solo lo permiten en `localhost` o con HTTPS, así que desde otro equipo de la red hace falta ponerlo antes detrás de un proxy inverso con HTTPS.
+- **Controles.** Límite de potencia y ventiladores de la GPU, ventiladores PWM de la placa, bomba y ventiladores de liquidctl, perfiles de velocidad de OpenLinkHub, cargar/descargar modelos y keep_alive de Ollama, e iniciar/parar/reiniciar su servicio.
+- **Historial** en SQLite (48 h por defecto), con gráficas de 5 min a 48 h, cursor sincronizado y tooltips.
 
-## Providers
+## Proveedores
 
-| Provider | Hardware | Reads | Controls |
+| Proveedor | Hardware | Lee | Controla |
 |---|---|---|---|
-| `system` | Any Linux | CPU (by mode, temperature, clock), RAM, filesystems, disk I/O, network, uptime | – |
-| `nvidia` | NVIDIA GPUs (NVML, ships with the driver) | usage, VRAM, temperature, power, clocks, fan %/RPM, energy | power limit, fan speed* |
-| `hwmon` | Anything in `/sys/class/hwmon`: motherboard Super-I/O (nct67xx, it87…), amdgpu, corsair-cpro, NVMe… | temperatures, fans, PWM, power, voltages | PWM fans* |
-| `liquidctl` | AIOs and hubs supported by [liquidctl](https://github.com/liquidctl/liquidctl) (NZXT Kraken, Corsair Hydro/Commander, …) | liquid temperature, pump and fan speeds | pump/fan duty |
-| `openlinkhub` | Corsair iCUE LINK and other Corsair hubs/AIOs through [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub) | pump, fans, liquid temperature | speed profile per channel |
-| `ollama` | [Ollama](https://ollama.com) | version, installed and loaded models, VRAM/RAM split | load, unload, keep_alive, service* |
+| `system` | Cualquier Linux | CPU (por modo, temperatura, frecuencia, por núcleo), RAM, sistemas de archivos, E/S de disco, red, tiempo encendido | – |
+| `nvidia` | GPUs NVIDIA (NVML, viene con el driver) | uso, VRAM, temperatura, consumo, relojes, ventilador %/RPM, energía | límite de potencia, ventilador* |
+| `hwmon` | Todo lo que aparezca en `/sys/class/hwmon`: Super-I/O de la placa (nct67xx, it87…), amdgpu, corsair-cpro, NVMe… | temperaturas, ventiladores, PWM, consumo, voltajes | ventiladores PWM* |
+| `liquidctl` | AIOs y hubs compatibles con [liquidctl](https://github.com/liquidctl/liquidctl) (NZXT Kraken, Corsair Hydro/Commander…) | temperatura del líquido, velocidad de bomba y ventiladores | % de bomba y ventiladores |
+| `openlinkhub` | Corsair iCUE LINK y otros hubs/AIOs de Corsair mediante [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub) | bomba, ventiladores, temperatura del líquido | perfil de velocidad por canal |
+| `ollama` | [Ollama](https://ollama.com) | versión, modelos instalados y cargados, reparto VRAM/RAM | cargar, descargar, keep_alive, servicio* |
 
-\* needs the optional root helper (see below).
+\* necesita el helper root opcional (ver más abajo).
 
-If an [nvidia_gpu_exporter](https://github.com/utkuozdemir/nvidia_gpu_exporter) is running, the `nvidia` provider also reads tensor-core activity and DRAM bandwidth from it. This is optional.
+Si tienes en marcha un [nvidia_gpu_exporter](https://github.com/utkuozdemir/nvidia_gpu_exporter), el proveedor `nvidia` lee además de él la actividad de los tensor cores y el ancho de banda de la memoria. Es opcional.
 
-## Install
+## Instalación
 
 ```bash
-git clone https://github.com/<you>/xrigpanel && cd xrigpanel
-./install.sh                 # systemd --user service, runs as your user
-sudo ./install.sh --helper   # optional: enables the controls that need root
+git clone https://github.com/baardoon/xrigpanel && cd xrigpanel
+./install.sh                 # servicio systemd de usuario, corre con tu usuario
+sudo ./install.sh --helper   # opcional: activa los controles que necesitan root
 ```
 
-Open <http://127.0.0.1:8787>. To try it without installing, run `python3 -m xrigpanel`.
+Abre <http://127.0.0.1:8787>. Para probarlo sin instalar nada: `python3 -m xrigpanel`.
 
-Requirements: Linux, Python ≥ 3.9 and systemd (only for the service). Each provider also needs its own software: the NVIDIA driver, `liquidctl` with its udev rules, or a running OpenLinkHub or Ollama.
+Requisitos: Linux, Python ≥ 3.9 y systemd (solo para el servicio). Cada proveedor necesita además su propio software: el driver de NVIDIA, `liquidctl` con sus reglas udev, u OpenLinkHub u Ollama en marcha.
 
-### Motherboard fans
+### Ventiladores de la placa base
 
-Many motherboards need an out-of-tree driver before their fans appear in hwmon, for example `nct6687d-dkms` on MSI AM5 boards or `it87` on Gigabyte boards. Once `sensors` shows the fans, XRigPanel will find them.
+Muchas placas necesitan un driver externo para que sus ventiladores aparezcan en hwmon, por ejemplo `nct6687d-dkms` en placas MSI AM5 o `it87` en Gigabyte. En cuanto `sensors` muestre los ventiladores, XRigPanel los encontrará.
 
-## Security
+### Corsair iCUE LINK
 
-- By default it listens on `127.0.0.1` only. To listen on the LAN you must set a token of at least 12 characters (Settings → Server). The page asks for it once.
-- POST requests require `Content-Type: application/json` and a same-origin `Origin`, which blocks basic CSRF.
-- Privileged actions go through `/usr/local/bin/xrigpanel-helper`, which is root-owned and invoked with `sudo -n`. It only accepts these commands, and validates every argument:
-  - `nvidia-power`: refuses values outside the driver's min/max.
-  - `nvidia-fan`: fan speed between 30 and 100 %.
-  - `hwmon-pwm`: the path must be under `/sys/devices`.
-  - `service`: only for units listed in `/etc/xrigpanel/services`.
-- The GPU power limit and manual fan settings are **not persistent**: the driver resets them on reboot.
+Instala [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub) (en Arch está en AUR como `openlinkhub-bin`). XRigPanel lee y controla los perfiles a través de su API en `127.0.0.1:27003`.
 
-## Configuration
+## Curvas de ventilador
 
-The config lives in `~/.config/xrigpanel/config.json` and history in `~/.local/share/xrigpanel/history.db`. You can override both with `XRIGPANEL_CONFIG` and `XRIGPANEL_DATA`. See [`config.example.json`](config.example.json).
+Abre un ventilador en la ficha de su dispositivo y pulsa *Curva*. Elige qué temperatura debe seguir, parte de un perfil (*Silencio*, *Equilibrado*, *Rendimiento*) y arrastra los puntos; doble clic añade o quita uno. La curva se ejecuta en el servidor, así que funciona con la página cerrada.
 
-## Fan curves
+- Sube la velocidad al momento y solo la baja cuando la temperatura ha caído lo que marque la histéresis (3 °C por defecto), para que los ventiladores no suban y bajen sin parar.
+- Si el sensor de origen deja de leerse unos segundos, el ventilador va al 100 %.
+- Al quitar la curva o parar XRigPanel, el ventilador vuelve a automático. Mover su control a mano desactiva la curva.
 
-Open a fan in its device sheet and press *Curve*. Pick the temperature it should follow, start from a preset (*Quiet*, *Balanced*, *Performance*) and drag the points; double-click to add or remove one. The curve runs on the server, so it keeps working with the page closed.
+Las curvas funcionan con los controles que admiten un porcentaje: conectores PWM de la placa y ventiladores NVIDIA (ambos con el helper root), y bombas y ventiladores de liquidctl. Los dispositivos de OpenLinkHub siguen usando sus propios perfiles. Las curvas se guardan en la clave `curves` de la configuración.
 
-- It only raises the speed straight away; it lowers it once the temperature has fallen by the hysteresis (3 °C by default), so fans don't hunt up and down.
-- If the source sensor stops reading for a few seconds, the fan goes to 100 %.
-- Removing the curve, or stopping XRigPanel, puts the fan back in automatic mode. Moving the fan's slider by hand turns its curve off.
+## Plugin de Omarchy
 
-Curves work on controls that take a percentage: motherboard PWM headers and NVIDIA fans (both need the root helper) and liquidctl pumps and fans. OpenLinkHub devices keep their own profiles. Curves are stored under `curves` in the config.
-
-## Omarchy plugin
-
-[`omarchy-plugin/`](omarchy-plugin/) is a bar widget for the Omarchy shell. Link it into your plugins and put it on the bar:
+[`omarchy-plugin/`](omarchy-plugin/) es un widget para la barra del shell de Omarchy. Enlázalo en tus plugins y ponlo en la barra:
 
 ```bash
 ln -s "$PWD/omarchy-plugin" ~/.config/omarchy/plugins/xrigpanel
 omarchy bar put xrigpanel --section right
 ```
 
-It reads the port and token from XRigPanel's own config and only talks to `127.0.0.1`.
+Lee el puerto y el token de la propia configuración de XRigPanel y solo se conecta a `127.0.0.1`.
 
-## Development
+## Seguridad
+
+- Por defecto solo escucha en `127.0.0.1`. Para escuchar en la red local hay que poner un token de al menos 12 caracteres (Ajustes → Servidor). La página lo pide una vez.
+- Las peticiones POST exigen `Content-Type: application/json` y un `Origin` del mismo sitio, lo que bloquea el CSRF básico.
+- Las acciones privilegiadas pasan por `/usr/local/bin/xrigpanel-helper`, propiedad de root e invocado con `sudo -n`. Solo acepta estas órdenes y valida cada argumento:
+  - `nvidia-power`: rechaza valores fuera del mínimo y máximo del driver.
+  - `nvidia-fan`: velocidad del ventilador entre 30 y 100 %.
+  - `hwmon-pwm`: la ruta tiene que estar bajo `/sys/devices`.
+  - `service`: solo unidades listadas en `/etc/xrigpanel/services`.
+- El límite de potencia de la GPU y los ajustes manuales de ventiladores **no son persistentes**: el driver los restablece al reiniciar.
+
+## Configuración
+
+La configuración está en `~/.config/xrigpanel/config.json` y el historial en `~/.local/share/xrigpanel/history.db`. Puedes cambiar ambas rutas con `XRIGPANEL_CONFIG` y `XRIGPANEL_DATA`. Ver [`config.example.json`](config.example.json).
+
+## Desarrollo
 
 ```bash
-python3 -m xrigpanel                       # run from the checkout
-python3 -m unittest discover tests        # server tests
-node omarchy-plugin/tests/rig.test.mjs    # plugin tests
+python3 -m xrigpanel                      # ejecutar desde el repositorio
+python3 -m unittest discover tests        # pruebas del servidor
+node omarchy-plugin/tests/rig.test.mjs    # pruebas del plugin
 ```
 
-## Adding a provider
+## Añadir un proveedor
 
-1. Create `xrigpanel/providers/yours.py` with a subclass of `core.Provider` that implements `detect()`, `collect(dt)` and, optionally, `act()`.
-2. Return devices in the common format described in `xrigpanel/core.py`, using a `kind` the UI can draw: `gpu`, `cpu`, `pump`, `aio`, `fan`, `fanhub`, `board`, `drive`, `memory`, `network`, `psu`, `system`, `sensor` or `llm`.
-3. Register it in `xrigpanel/providers/__init__.py` and add its defaults to `config.DEFAULTS["providers"]`.
+1. Crea `xrigpanel/providers/tuyo.py` con una subclase de `core.Provider` que implemente `detect()`, `collect(dt)` y, si quieres, `act()`.
+2. Devuelve dispositivos en el formato común descrito en `xrigpanel/core.py`, con un `kind` que la interfaz sepa dibujar: `gpu`, `cpu`, `pump`, `aio`, `fan`, `fanhub`, `board`, `drive`, `memory`, `network`, `psu`, `system`, `sensor` o `llm`.
+3. Regístralo en `xrigpanel/providers/__init__.py` y añade sus valores por defecto a `config.DEFAULTS["providers"]`.
 
-The UI renders sensors, charts and controls (`range`, `select`, `buttons`) generically, so it needs no changes.
+La interfaz pinta sensores, gráficas y controles (`range`, `select`, `buttons`) de forma genérica, así que no hace falta tocarla.
 
-## License
+## Licencia
 
 MIT
