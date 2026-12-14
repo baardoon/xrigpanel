@@ -1,0 +1,20 @@
+{
+  "tooltip": "XRigPanel · click for details, right click opens the panel",
+  "tooltip.warn": "XRigPanel · a temperature is near its limit",
+  "tooltip.crit": "XRigPanel · a temperature is over its limit",
+  "loading": "Connecting to XRigPanel…",
+  "offline": "XRigPanel is not answering at %1. Is the service running? (systemctl --user status xrigpanel)",
+  "cooling": "Cooling",
+  "liquid": "Liquid",
+  "pump": "Pump",
+  "radiator": { "one": "Radiator fan", "other": "Radiator (%1 fans)" },
+  "case": "Case fans",
+  "temperature": "Temperature",
+  "usage": "Usage",
+  "power": "Power",
+  "status": "Service",
+  "running": "Running",
+  "stopped": "Stopped",
+  "loaded": { "one": "%1 model loaded", "other": "%1 models loaded" },
+  "open": "Open XRigPanel"
+}

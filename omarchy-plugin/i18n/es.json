@@ -1,0 +1,20 @@
+{
+  "tooltip": "XRigPanel · clic para ver detalles, clic derecho abre el panel",
+  "tooltip.warn": "XRigPanel · una temperatura está cerca de su límite",
+  "tooltip.crit": "XRigPanel · una temperatura ha pasado su límite",
+  "loading": "Conectando con XRigPanel…",
+  "offline": "XRigPanel no responde en %1. ¿Está en marcha el servicio? (systemctl --user status xrigpanel)",
+  "cooling": "Refrigeración",
+  "liquid": "Líquido",
+  "pump": "Bomba",
+  "radiator": { "one": "Ventilador del radiador", "other": "Radiador (%1 ventiladores)" },
+  "case": "Ventiladores de caja",
+  "temperature": "Temperatura",
+  "usage": "Uso",
+  "power": "Consumo",
+  "status": "Servicio",
+  "running": "En marcha",
+  "stopped": "Parado",
+  "loaded": { "one": "%1 modelo cargado", "other": "%1 modelos cargados" },
+  "open": "Abrir XRigPanel"
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "xrigpanel",
+  "name": "XRigPanel",
+  "version": "1.0.0",
+  "author": "XRigPanel contributors",
+  "description": "CPU, GPU and liquid temperatures from a local XRigPanel server in the bar, with a card for cooling, fans and Ollama. Reads http://127.0.0.1 every 3 seconds; nothing leaves the machine.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "XRigPanel",
+    "description": "Temperatures, cooling and Ollama from XRigPanel",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

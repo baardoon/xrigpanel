@@ -1,0 +1,67 @@
+{
+  "server": {
+    "bind": "127.0.0.1",
+    "port": 8787,
+    "token": "",
+    "interval": 2,
+    "retention_hours": 48
+  },
+  "ui": {
+    "title": "",
+    "lang": "auto",
+    "theme": "auto",
+    "wallpaper": "graphite",
+    "controls": true,
+    "range": 3600,
+    "ai_tab": true,
+    "cpu_view": "total",
+    "grid_fill": true
+  },
+  "setup_done": false,
+  "layout": {
+    "hardware": {
+      "items": [],
+      "known": []
+    },
+    "ai": {
+      "items": [],
+      "known": []
+    }
+  },
+  "providers": {
+    "system": {
+      "enabled": "auto"
+    },
+    "nvidia": {
+      "enabled": "auto",
+      "exporter_url": "http://127.0.0.1:9835/metrics"
+    },
+    "hwmon": {
+      "enabled": "auto",
+      "skip_chips": [
+        "k10temp",
+        "coretemp",
+        "zenpower",
+        "nouveau",
+        "acpitz"
+      ]
+    },
+    "liquidctl": {
+      "enabled": "auto",
+      "binary": "liquidctl"
+    },
+    "openlinkhub": {
+      "enabled": "auto",
+      "url": "http://127.0.0.1:27003"
+    },
+    "ollama": {
+      "enabled": "auto",
+      "url": "http://127.0.0.1:11434",
+      "service": "ollama",
+      "default_keep_alive": "30m"
+    }
+  },
+  "devices": {},
+  "sensors": {},
+  "curves": {}
+}

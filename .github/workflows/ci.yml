@@ -1,0 +1,26 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Python compiles
+        run: python -m compileall -q xrigpanel
+      - name: Python tests
+        run: python -m unittest discover -v tests
+      - name: Config example matches defaults
+        run: python -c "import json; from xrigpanel.config import DEFAULTS; assert json.load(open('config.example.json')) == DEFAULTS"
+      - name: JavaScript syntax
+        run: for f in xrigpanel/static/*.js; do node --check "$f"; done
+      - name: Omarchy plugin tests
+        run: node omarchy-plugin/tests/rig.test.mjs
+      - name: Helper syntax
+        run: python -m py_compile helper/xrigpanel-helper && bash -n install.sh
