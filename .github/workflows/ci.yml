@@ -4,12 +4,13 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.9", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-        with: { python-version: "${{ matrix.python }}", activate-environment: true }
+        with: { python-version: "${{ matrix.python }}", activate-environment: true, enable-cache: false }
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - name: Python compiles
